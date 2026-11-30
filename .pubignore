@@ -74,3 +74,8 @@ example/linux/
 example/macos/
 example/windows/
 example/web/
+
+# The README's performance card loads from GitHub, so neither the GIF nor the
+# script that renders it needs to ship.
+preview/performance.gif
+tool/
