@@ -1,0 +1,149 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+  :root { --ink:#0b1b2b; --muted:#5b6b7b; --brand:#0077b6; --old:#c2853d; }
+  * { box-sizing: border-box; margin: 0; }
+  body { font-family: -apple-system, "SF Pro Display", "Segoe UI", Roboto, sans-serif; background:#fff; }
+  .card { width: 1200px; padding: 30px 36px 22px;
+    background: linear-gradient(135deg, #e6f4fc 0%, #f7fbff 55%, #edf2ff 100%); }
+  .title { font-size: 28px; font-weight: 750; color: var(--ink); letter-spacing: -0.4px; margin-bottom: 16px; }
+  .title span { color: var(--brand); }
+  .grid { display:grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .tile { background:#fff; border-radius: 20px; padding: 16px 14px 14px; border: 1px solid #dbe7f0; text-align:center; height: 330px;
+    box-shadow: 0 1px 2px rgba(11,27,43,.04), 0 10px 28px rgba(0,119,182,.07); }
+  .big { font-size: 46px; font-weight: 850; color: var(--brand); letter-spacing: -1px; line-height: 1; margin-top: 8px; font-variant-numeric: tabular-nums; }
+  .big small { font-size: 22px; font-weight: 750; margin-left: 2px; }
+  .cap { font-size: 16px; font-weight: 650; color: var(--ink); margin-top: 6px; }
+  .chip { margin-top:8px; display:inline-block; background:#eef5fa; border-radius:10px; padding:4px 10px; font-size:13px; color:#5b6b7b; }
+  svg text { font-family: inherit; }
+  .foot { margin-top: 12px; text-align:center; font-size: 13px; color: var(--muted); }
+</style></head>
+<body>
+<div class="card" id="card">
+  <div class="title">showcase_tutorial <span>performance</span></div>
+  <div class="grid">
+    <div class="tile">
+      <svg width="100%" viewBox="0 0 250 150">
+        <circle id="tapRing" cx="28" cy="44" r="16" fill="none" stroke="#0077b6" stroke-width="2"/>
+        <circle cx="28" cy="44" r="20" fill="#e6f2fa"/>
+        <circle cx="28" cy="44" r="10" fill="#0077b6"/>
+        <g id="f1"><rect x="64" y="24" width="38" height="40" rx="8" fill="#0077b6"/><text x="83" y="50" fill="#fff" font-size="17" font-weight="800" text-anchor="middle">1</text></g>
+        <g id="f2"><rect x="108" y="24" width="38" height="40" rx="8" fill="#0077b6"/><text x="127" y="50" fill="#fff" font-size="17" font-weight="800" text-anchor="middle">2</text></g>
+        <g id="arrow"><path d="M154 44 H176" stroke="#0077b6" stroke-width="3" stroke-linecap="round"/><path d="M172 37 L181 44 L172 51" fill="none" stroke="#0077b6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g>
+        <g id="tip"><rect x="188" y="20" width="52" height="40" rx="8" fill="#fff" stroke="#0077b6" stroke-width="2.5"/>
+          <path d="M206 60 L214 68 L222 60" fill="#fff" stroke="#0077b6" stroke-width="2.5" stroke-linejoin="round"/>
+          <rect x="196" y="30" width="30" height="5" rx="2.5" fill="#0077b6"/><rect x="196" y="41" width="36" height="4" rx="2" fill="#bcd6e8"/><rect x="196" y="49" width="24" height="4" rx="2" fill="#bcd6e8"/></g>
+        <text x="28" y="100" fill="#5b6b7b" font-size="13" text-anchor="middle">tap</text>
+        <text x="105" y="100" fill="#5b6b7b" font-size="13" text-anchor="middle">2 frames</text>
+        <text x="214" y="100" fill="#5b6b7b" font-size="13" text-anchor="middle">next step</text>
+        <rect x="14" y="128" width="222" height="8" rx="4" fill="#e6eef4"/>
+        <rect id="scaleFill" x="14" y="128" width="73" height="8" rx="4" fill="#0077b6"/>
+        <line x1="236" y1="118" x2="236" y2="144" stroke="#8a99a6" stroke-width="1.5" stroke-dasharray="3 3"/>
+        <text x="232" y="123" fill="#8a99a6" font-size="11" text-anchor="end">100 ms · feels instant</text>
+      </svg>
+      <div class="big"><span id="n1">33</span><small>ms</small></div>
+      <div class="cap">to the next step</div>
+    </div>
+    <div class="tile">
+      <svg width="100%" viewBox="0 0 250 150">
+        <circle cx="125" cy="72" r="56" fill="none" stroke="#e6eef4" stroke-width="20"/>
+        <circle id="slice" cx="125" cy="72" r="56" fill="none" stroke="#0077b6" stroke-width="20" stroke-dasharray="21.1 351.9" transform="rotate(-90 125 72)"/>
+        <circle id="sweep" cx="125" cy="72" r="56" fill="none" stroke="#0077b6" stroke-width="2" opacity=".25" stroke-dasharray="0 351.9" transform="rotate(-90 125 72)"/>
+        <text x="125" y="70" fill="#0b1b2b" font-size="15" font-weight="750" text-anchor="middle">1 frame</text>
+        <text x="125" y="89" fill="#5b6b7b" font-size="13" text-anchor="middle">16.7 ms</text>
+        <circle cx="181" cy="18" r="5" fill="#0077b6"/><text x="190" y="22" fill="#0077b6" font-size="13" font-weight="700">tour</text>
+        <circle cx="52" cy="140" r="5" fill="#e6eef4" stroke="#c9d6e0"/><text x="61" y="144" fill="#5b6b7b" font-size="13">your app</text>
+      </svg>
+      <div class="big">&lt;<span id="n2">1</span><small>ms</small></div>
+      <div class="cap">UI work per frame</div>
+    </div>
+    <div class="tile">
+      <svg width="100%" viewBox="0 0 250 150">
+        <line x1="20" y1="120" x2="232" y2="120" stroke="#c9d6e0" stroke-width="2"/>
+        <rect id="b1" x="38" y="39" width="26" height="81" rx="5" fill="#c2853d"/>
+        <rect id="b2" x="68" y="79" width="26" height="41" rx="5" fill="#0077b6"/>
+        <rect id="b3" x="140" y="22" width="26" height="98" rx="5" fill="#c2853d"/>
+        <rect id="b4" x="170" y="81" width="26" height="39" rx="5" fill="#0077b6"/>
+        <text id="t1" x="51" y="33" fill="#0b1b2b" font-size="12" font-weight="700" text-anchor="middle">100</text>
+        <text id="t2" x="81" y="73" fill="#0b1b2b" font-size="12" font-weight="700" text-anchor="middle">51</text>
+        <text id="t3" x="153" y="16" fill="#0b1b2b" font-size="12" font-weight="700" text-anchor="middle">121</text>
+        <text id="t4" x="183" y="75" fill="#0b1b2b" font-size="12" font-weight="700" text-anchor="middle">48</text>
+        <text x="66" y="138" fill="#5b6b7b" font-size="13" text-anchor="middle">start <tspan id="p1" fill="#0077b6" font-weight="800">−49%</tspan></text>
+        <text x="168" y="138" fill="#5b6b7b" font-size="13" text-anchor="middle">each step <tspan id="p2" fill="#0077b6" font-weight="800">−60%</tspan></text>
+        <rect x="200" y="14" width="10" height="10" rx="2" fill="#c2853d"/><text x="214" y="23" fill="#5b6b7b" font-size="11">2.0</text>
+        <rect x="200" y="30" width="10" height="10" rx="2" fill="#0077b6"/><text x="214" y="39" fill="#5b6b7b" font-size="11">2.1</text>
+      </svg>
+      <div class="big">½</div>
+      <div class="cap">the rebuilds</div>
+      <div class="chip" id="chip">animating: <b style="color:#0077b6">0 rebuilds</b> (was 1)</div>
+    </div>
+    <div class="tile">
+      <svg width="100%" viewBox="0 0 250 150"><g id="strip"></g></svg>
+      <div class="big"><span id="n4">99.8</span><small>%</small></div>
+      <div class="cap">frames on time</div>
+    </div>
+  </div>
+  <div class="foot">Infinix X687 · Android 10 · profile mode &nbsp;·&nbsp; rebuilds from the repo's benchmark &nbsp;·&nbsp; run it yourself in <b style="color:#0b1b2b">benchmark/</b></div>
+</div>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const ns = 'http://www.w3.org/2000/svg';
+  const clamp = (x) => Math.max(0, Math.min(1, x));
+  const ease = (x) => 1 - Math.pow(1 - clamp(x), 3);
+  const seg = (t, a, b) => ease((t - a) / (b - a));
+  // Frame times from the spread measured on the phone (2.1.0, tour phase):
+  // p10 ~6.0, p50 ~7.1, p90 ~8.9, p99 ~10.5 ms. 240 quantiles, shuffled.
+  const knots = [[0, 5.6], [0.1, 6.0], [0.5, 7.1], [0.9, 8.9], [0.99, 10.5], [1, 10.8]];
+  const q = (p) => { for (let i = 1; i < knots.length; i++) { const [p0, v0] = knots[i-1], [p1, v1] = knots[i];
+    if (p <= p1) return v0 + (v1 - v0) * (p - p0) / (p1 - p0); } return 10.8; };
+  const N = 240, vals = Array.from({length: N}, (_, i) => q((i + 0.5) / N));
+  let seed = 11; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  for (let i = N - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [vals[i], vals[j]] = [vals[j], vals[i]]; }
+  const strip = $('strip'), base = 118, scale = 5.6, W = 44;
+  const bars = [];
+  const mk = (tag, attrs) => { const e = document.createElementNS(ns, tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); return e; };
+  strip.appendChild(mk('line', {x1: 14, x2: 238, y1: base - 16.7*scale, y2: base - 16.7*scale, stroke: '#c2853d', 'stroke-width': 2, 'stroke-dasharray': '5 4'}));
+  const bl = mk('text', {x: 238, y: base - 16.7*scale - 6, fill: '#c2853d', 'font-size': 12, 'font-weight': 700, 'text-anchor': 'end'}); bl.textContent = '16.7 ms = 60 fps'; strip.appendChild(bl);
+  for (let i = 0; i < W; i++) { const r = mk('rect', {x: 16 + i * 5, width: 3.2, rx: 1.4, fill: '#0077b6'}); strip.appendChild(r); bars.push(r); }
+  strip.appendChild(mk('line', {x1: 14, x2: 238, y1: base, y2: base, stroke: '#c9d6e0', 'stroke-width': 2}));
+  const cap = mk('text', {x: 125, y: 138, fill: '#5b6b7b', 'font-size': 13, 'text-anchor': 'middle'}); cap.textContent = 'frame times, as measured'; strip.appendChild(cap);
+
+  // time in seconds
+  window.render = (t) => {
+    // Tile 1: tap pulse, frames appear, tooltip pops, scale fills, number counts.
+    const tap = seg(t, 0, 0.5);
+    $('tapRing').setAttribute('r', 16 + 10 * tap); $('tapRing').setAttribute('opacity', (1 - tap).toFixed(2));
+    $('f1').setAttribute('opacity', seg(t, 0.3, 0.5).toFixed(2));
+    $('f2').setAttribute('opacity', seg(t, 0.55, 0.75).toFixed(2));
+    $('arrow').setAttribute('opacity', seg(t, 0.8, 0.95).toFixed(2));
+    $('tip').setAttribute('opacity', seg(t, 0.9, 1.1).toFixed(2));
+    $('scaleFill').setAttribute('width', (73 * seg(t, 0.2, 1.4)).toFixed(1));
+    $('n1').textContent = Math.round(33 * seg(t, 0.2, 1.4));
+    // Tile 2: a sweep around the frame, then the tour's slice.
+    const sw = seg(t, 0.2, 1.4);
+    $('sweep').setAttribute('stroke-dasharray', `${(351.9 * sw).toFixed(1)} 351.9`);
+    $('slice').setAttribute('stroke-dasharray', `${(21.1 * seg(t, 1.1, 1.6)).toFixed(1)} 351.9`);
+    $('n2').textContent = '1';
+    $('n2').parentElement.style.opacity = seg(t, 1.1, 1.6).toFixed(2);
+    // Tile 3: old bars grow, then new bars, then percentages and chip.
+    const grow = (id, y0, h, a, b) => { const k = seg(t, a, b); $(id).setAttribute('y', (120 - h * k).toFixed(1)); $(id).setAttribute('height', (h * k).toFixed(1)); };
+    grow('b1', 39, 81, 0.2, 0.9); grow('b3', 22, 98, 0.2, 0.9);
+    grow('b2', 79, 41, 0.9, 1.5); grow('b4', 81, 39, 0.9, 1.5);
+    $('t1').setAttribute('opacity', seg(t, 0.6, 0.9).toFixed(2)); $('t3').setAttribute('opacity', seg(t, 0.6, 0.9).toFixed(2));
+    $('t2').setAttribute('opacity', seg(t, 1.2, 1.5).toFixed(2)); $('t4').setAttribute('opacity', seg(t, 1.2, 1.5).toFixed(2));
+    $('p1').setAttribute('opacity', seg(t, 1.5, 1.8).toFixed(2)); $('p2').setAttribute('opacity', seg(t, 1.5, 1.8).toFixed(2));
+    $('chip').style.opacity = seg(t, 1.7, 2.0).toFixed(2);
+    // Tile 4: frames stream in from the right and keep scrolling.
+    const shown = Math.min(W, Math.floor(t * 30));
+    const off = Math.floor(t * 18) % N;
+    bars.forEach((r, i) => {
+      const visible = i >= W - shown;
+      const ms = vals[(off + i) % N];
+      const h = visible ? ms * scale : 0;
+      r.setAttribute('y', (base - h).toFixed(1)); r.setAttribute('height', h.toFixed(1));
+    });
+    $('n4').textContent = (95 + 4.8 * seg(t, 0.3, 1.8)).toFixed(1);
+  };
+  window.render(10);
+</script>
+</body></html>

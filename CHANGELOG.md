@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+* **Docs:** a Performance section near the top of the README with an animated
+  card: tap-to-tooltip time, the share of a frame the tour uses, rebuild
+  counts compared with 2.0.0, and frame times on a mid-range Android phone.
+  The GIF loads from GitHub and isn't part of the package.
+
 ## 2.1.0
 
 Easier switching from showcaseview and tutorial_coach_mark, control over the

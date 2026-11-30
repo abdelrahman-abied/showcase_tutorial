@@ -38,6 +38,14 @@ the tooltip, and closing the offer banner skips its step. The code is
 and you can run it on its own with
 `flutter run -t lib/trips_demo_main.dart` from `example/`.
 
+## Performance
+
+<img src="https://raw.githubusercontent.com/abdelrahman-abied/showcase_tutorial/main/preview/performance.gif" width="100%" alt="Four animated tiles measured on a mid-range Android phone in profile mode. One: a tap shows the tooltip two frames later, about 33 milliseconds, well under the 100 milliseconds that feels instant. Two: the tour uses under 1 millisecond of a 16.7 millisecond frame. Three: compared with 2.0.0, starting a tour rebuilds 49 percent fewer widgets (100 to 51) and each step 60 percent fewer (121 to 48), with no rebuilds while a step animates. Four: a scrolling strip of frame times stays under the 16.7 millisecond line, with 99.8 percent of frames on time.">
+
+Measured on a mid-range Android phone (Infinix X687, profile mode). Rebuild
+counts come from the repo's benchmark, which you can run yourself: see
+[`benchmark/`](https://github.com/abdelrahman-abied/showcase_tutorial/tree/main/benchmark).
+
 ## Features
 
 - **Step-by-step highlighting** of any widget with an auto-positioned tooltip.
@@ -633,6 +641,7 @@ ShowCaseWidget(
 
 ## Table of contents
 
+- [Performance](#performance)
 - [Migrating from 1.x to 2.0](#migrating-from-1x-to-20)
 - [Coming from showcaseview](#coming-from-showcaseview)
 - [Coming from tutorial_coach_mark](#coming-from-tutorial_coach_mark)
