@@ -29,6 +29,7 @@ import '../showcase_tutorial.dart';
 import 'animated_transforms.dart';
 import 'get_position.dart';
 import 'measure_size.dart';
+import 'sparse_ticker.dart';
 import 'utilities/_showcase_colors.dart';
 import 'utilities/_showcase_context_provider.dart';
 
@@ -206,13 +207,42 @@ class ToolTipWidget extends StatefulWidget {
   State<ToolTipWidget> createState() => _ToolTipWidgetState();
 }
 
-class _ToolTipWidgetState extends State<ToolTipWidget> with TickerProviderStateMixin {
+class _ToolTipWidgetState extends State<ToolTipWidget> with TickerProviderStateMixin, WidgetsBindingObserver {
   Offset? position;
 
   bool isArrowUp = false;
 
+  /// The bob runs for as long as the step is open, so it is only drawn when
+  /// the tooltip has visibly moved.
+  late final _bobTicker = SparseTickerProvider(_restBetweenBobs);
+  static const _bobCurve = Curves.easeInOut;
   late final AnimationController _movingAnimationController;
   late final Animation<double> _movingAnimation;
+
+  /// How far one sweep of the bob moves the tooltip, as a fraction of
+  /// [_bobbingSize].
+  Offset _bobRange = Offset.zero;
+
+  /// The laid-out size of what bobs.
+  Size _bobbingSize = Size.zero;
+
+  /// The furthest the bob may move between two frames that are drawn, in
+  /// logical pixels: one physical pixel, or less where those are large enough
+  /// to see.
+  ///
+  /// Text is drawn on whole pixels, so it moves in steps of one pixel however
+  /// often it is drawn. A limit of one keeps those steps as they are.
+  ///
+  /// Read from the view, not from [MediaQuery]: depending on that would rebuild
+  /// the tooltip, and place it again, when only the pixels changed.
+  double get _bobMaxLag => min(1 / View.of(context).devicePixelRatio, 1 / 3);
+
+  /// Whether the device asks for less motion. Until [didChangeDependencies]
+  /// first reads it, `null`.
+  bool? _reduceMotion;
+
+  bool get _shouldBob => !widget.disableMovingAnimation && _reduceMotion == false;
+
   late final AnimationController _scaleAnimationController;
   late final Animation<double> _scaleAnimation;
 
@@ -890,8 +920,9 @@ class _ToolTipWidgetState extends State<ToolTipWidget> with TickerProviderStateM
         });
       }
     });
-    _movingAnimationController = AnimationController(duration: widget.movingAnimationDuration, vsync: this);
-    _movingAnimation = CurvedAnimation(parent: _movingAnimationController, curve: Curves.easeInOut);
+    WidgetsBinding.instance.addObserver(this);
+    _movingAnimationController = AnimationController(duration: widget.movingAnimationDuration, vsync: _bobTicker);
+    _movingAnimation = CurvedAnimation(parent: _movingAnimationController, curve: _bobCurve);
     _scaleAnimationController = AnimationController(
       duration: widget.scaleAnimationDuration,
       vsync: this,
@@ -909,26 +940,90 @@ class _ToolTipWidgetState extends State<ToolTipWidget> with TickerProviderStateM
         })
         ..forward();
     }
-    if (!widget.disableMovingAnimation) {
-      _movingAnimationController.forward();
-    }
+    _bobTicker.follow(context);
+    // The bob starts in [didChangeDependencies], which runs next: whether it
+    // may depends on the device's settings.
+  }
+
+  @override
+  void activate() {
+    super.activate();
+    _bobTicker.follow(context);
   }
 
   void movingAnimationListener() {
+    // Without a duration one end leads straight to the other, over and over in
+    // the same call.
+    if (_movingAnimationController.duration == Duration.zero) return;
     _movingAnimationController.addStatusListener((status) {
       if (status == AnimationStatus.completed) {
         _movingAnimationController.reverse();
       }
       if (_movingAnimationController.isDismissed) {
-        if (!widget.disableMovingAnimation) {
+        if (_shouldBob) {
           _movingAnimationController.forward();
         }
       }
     });
   }
 
+  /// Starts the bob, or holds the tooltip still where it would rest with
+  /// [ToolTipWidget.disableMovingAnimation], as the device's settings ask.
+  ///
+  /// Android's "Remove animations" would otherwise make the bob worse, not
+  /// better: Flutter then runs animations at 20 times their speed, which for
+  /// one that never ends is a tremble.
+  void _followReduceMotion() {
+    // Read from the platform as well as from [MediaQuery]: iOS's "Reduce
+    // Motion" is a flag of its own, which [MediaQuery] only has from Flutter
+    // 3.50.
+    final features = View.of(context).platformDispatcher.accessibilityFeatures;
+    final reduceMotion =
+        features.disableAnimations || features.reduceMotion || (MediaQuery.maybeDisableAnimationsOf(context) ?? false);
+    if (reduceMotion == _reduceMotion) return;
+    _reduceMotion = reduceMotion;
+    if (_shouldBob) {
+      _movingAnimationController.forward();
+    } else {
+      _movingAnimationController.value = 0;
+    }
+  }
+
+  @override
+  void didChangeAccessibilityFeatures() => _followReduceMotion();
+
+  /// How long the bob can go undrawn after the frame that just ran.
+  Duration _restBetweenBobs() {
+    final travel = Offset(_bobRange.dx * _bobbingSize.width, _bobRange.dy * _bobbingSize.height).distance;
+    return restBeforeLag(
+      _bobMaxLag / travel,
+      value: _movingAnimationController.value,
+      end: _movingAnimationController.isForwardOrCompleted ? 1 : 0,
+      curve: _bobCurve,
+      duration: _movingAnimationController.duration!,
+    );
+  }
+
+  /// Makes [child] bob between [begin] and [end], as fractions of its size.
+  ///
+  /// A change to either one ends the ticker's rest, which was worked out from
+  /// how far the bob moved before it.
+  Widget _bobbing({required Offset begin, required Offset end, required Widget child}) {
+    _bobRange = end - begin;
+    _bobTicker.ticker.wake();
+    return SlideTransitionBox(
+      position: Tween<Offset>(begin: begin, end: end).animate(_movingAnimation),
+      onLayout: (size) {
+        _bobbingSize = size;
+        _bobTicker.ticker.wake();
+      },
+      child: child,
+    );
+  }
+
   @override
   void didChangeDependencies() {
+    _followReduceMotion();
     _getTooltipWidth();
     _getTooltipHeight();
     _paddedTextHeightCache = null;
@@ -937,6 +1032,8 @@ class _ToolTipWidgetState extends State<ToolTipWidget> with TickerProviderStateM
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _bobTicker.dispose();
     _movingAnimationController.dispose();
     _scaleAnimationController.dispose();
 
@@ -1024,11 +1121,9 @@ class _ToolTipWidgetState extends State<ToolTipWidget> with TickerProviderStateM
             child: ScaleTransitionBox(
               scale: _scaleAnimation,
               alignment: isLeft ? Alignment.centerRight : Alignment.centerLeft,
-              child: SlideTransitionBox(
-                position: Tween<Offset>(
-                  begin: Offset.zero,
-                  end: Offset(isLeft ? -0.06 : 0.06, 0.0),
-                ).animate(_movingAnimation),
+              child: _bobbing(
+                begin: Offset.zero,
+                end: Offset(isLeft ? -0.06 : 0.06, 0.0),
                 // As in the vertical layout: the slide moves this layer rather
                 // than re-recording the text, arrow and clipped background.
                 child: RepaintBoundary(
@@ -1147,13 +1242,11 @@ class _ToolTipWidgetState extends State<ToolTipWidget> with TickerProviderStateM
                 alignment: widget.scaleAnimationAlignment ?? Alignment(_getAlignmentX(), _getAlignmentY()),
                 child: FractionalTranslation(
                   translation: Offset(0.0, contentFractionalOffset as double),
-                  child: SlideTransitionBox(
-                    position: Tween<Offset>(
-                      begin: Offset(0.0, contentFractionalOffset / 10),
-                      end: const Offset(0.0, 0.100),
-                    ).animate(_movingAnimation),
+                  child: _bobbing(
+                    begin: Offset(0.0, contentFractionalOffset / 10),
+                    end: const Offset(0.0, 0.100),
                     // The moving animation ping-pongs forever, so the tooltip is
-                    // translated every frame. Behind a RepaintBoundary that becomes a
+                    // translated again and again. Behind a RepaintBoundary that becomes a
                     // layer offset instead of a re-raster of the text, the arrow and
                     // the clipped background.
                     child: RepaintBoundary(
@@ -1291,11 +1384,9 @@ class _ToolTipWidgetState extends State<ToolTipWidget> with TickerProviderStateM
           child: OverflowRepaintBoundary(
             child: FractionalTranslation(
               translation: Offset(0.0, contentFractionalOffset as double),
-              child: SlideTransitionBox(
-                position: Tween<Offset>(
-                  begin: Offset(0.0, contentFractionalOffset / 10),
-                  end: !widget.showArrow && !isArrowUp ? const Offset(0.0, 0.0) : const Offset(0.0, 0.100),
-                ).animate(_movingAnimation),
+              child: _bobbing(
+                begin: Offset(0.0, contentFractionalOffset / 10),
+                end: !widget.showArrow && !isArrowUp ? const Offset(0.0, 0.0) : const Offset(0.0, 0.100),
                 child: container,
               ),
             ),

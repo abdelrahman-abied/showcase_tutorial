@@ -289,7 +289,7 @@ To translate the built-in labels once instead of per button, use
 | showcaseview 5.x | showcase_tutorial |
 | --- | --- |
 | `ShowcaseView.register(...)` | `ShowCaseWidget(...)` |
-| `ShowcaseView.get()` / `getNamed(scope)` | `ShowCaseWidget.of(context)` (the nearest one) |
+| `ShowcaseView.get()` / `getNamed(scope)` | `ShowCaseWidget.of(context)` (the nearest one), or a [`GlobalKey`](#programmatic-control--progress) where there is no `context` |
 | `unregister()` | not needed |
 | `Showcase(scope: ...)` | a separate `ShowCaseWidget` for that part of the tree |
 | `startShowCase(keys, delay: d)` | same; an `onShouldStartShowcase` guard is consulted after the delay |
@@ -688,7 +688,7 @@ ShowCaseWidget(
 
    ```yaml
    dependencies:
-     showcase_tutorial: ^2.1.0
+     showcase_tutorial: ^2.1.1
    ```
 
    Or from the command line:
@@ -1412,6 +1412,17 @@ ShowCaseWidget.of(context).previous();  // go to the previous step
 ShowCaseWidget.of(context).dismiss();   // stop the whole tour
 ```
 
+Where there is no `context`, such as in a view model or a notification
+handler, give the `ShowCaseWidget` a key and use that:
+
+```dart
+final tour = GlobalKey<ShowCaseWidgetState>();
+
+ShowCaseWidget(key: tour, builder: const HomePage());
+
+tour.currentState?.startShowCase([_one, _two]);
+```
+
 To let a screen finish its entrance animation before the tour covers it, start
 the tour after a `delay`:
 
@@ -1874,6 +1885,10 @@ Showcase(
   child: const FlutterLogo(),
 );
 ```
+
+**Reduced motion**: when the device or a `MediaQuery` asks for less motion, such
+as with Android's "Remove animations" or iOS's "Reduce Motion", the tooltip
+holds still, as with `disableMovingAnimation: true`.
 
 ## Pointer cursor (web / desktop)
 
