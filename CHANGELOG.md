@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.1.1
 
 A step that stays open uses less battery, and the tooltip holds still for
 people who turn animations off. Nothing to change in your app's code.
@@ -10,12 +10,12 @@ people who turn animations off. Nothing to change in your app's code.
   redraws about once per pixel it moves, along the same path and at the same
   speed. On a mid-range Android phone in profile mode:
 
-  | While a step is open | 2.1.0 | Now |
+  | While a step is open | 2.1.0 | 2.1.1 |
   | --- | ---: | ---: |
-  | One-line tooltip, frames per second | 60 | 16 |
-  | One-line tooltip, use of a processor core | 27% | 10% |
+  | One-line tooltip, frames per second | 60 | 17 |
+  | One-line tooltip, use of a processor core | 23% | 8% |
   | Long tooltip, frames per second | 60 | 46 |
-  | Long tooltip, use of a processor core | 28% | 24% |
+  | Long tooltip, use of a processor core | 24% | 20% |
 
   A longer tooltip moves further, so it gains less.
 * **Fixed:** the tooltip kept moving with animations turned off, and trembled

@@ -688,7 +688,7 @@ ShowCaseWidget(
 
    ```yaml
    dependencies:
-     showcase_tutorial: ^2.1.0
+     showcase_tutorial: ^2.1.1
    ```
 
    Or from the command line:
