@@ -115,19 +115,24 @@ class RenderScaleTransitionBox extends RenderTransform {
 /// a tick only repaints.
 class SlideTransitionBox extends SingleChildRenderObjectWidget {
   /// Translates [child] by the current value of [position].
-  const SlideTransitionBox({super.key, required this.position, super.child});
+  const SlideTransitionBox({super.key, required this.position, this.onLayout, super.child});
 
   /// Drives the translation, as a fraction of the child's size.
   final Animation<Offset> position;
 
+  /// Called with the child's size whenever it is laid out, during layout.
+  final ValueSetter<Size>? onLayout;
+
   @override
   RenderSlideTransitionBox createRenderObject(BuildContext context) {
-    return RenderSlideTransitionBox(position: position);
+    return RenderSlideTransitionBox(position: position, onLayout: onLayout);
   }
 
   @override
   void updateRenderObject(BuildContext context, RenderSlideTransitionBox renderObject) {
-    renderObject.position = position;
+    renderObject
+      ..position = position
+      ..onLayout = onLayout;
   }
 }
 
@@ -136,9 +141,18 @@ class SlideTransitionBox extends SingleChildRenderObjectWidget {
 /// while it is attached.
 class RenderSlideTransitionBox extends RenderFractionalTranslation {
   /// Creates a translation that follows [position].
-  RenderSlideTransitionBox({required Animation<Offset> position})
+  RenderSlideTransitionBox({required Animation<Offset> position, this.onLayout})
     : _position = position,
       super(translation: position.value);
+
+  /// See [SlideTransitionBox.onLayout].
+  ValueSetter<Size>? onLayout;
+
+  @override
+  void performLayout() {
+    super.performLayout();
+    onLayout?.call(size);
+  }
 
   /// The animation the translation follows.
   Animation<Offset> get position => _position;

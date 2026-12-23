@@ -331,6 +331,8 @@ class Showcase extends StatefulWidget {
 
   /// Whether tooltip should have bouncing animation while showcasing
   ///
+  /// The tooltip holds still regardless when the device asks for less motion.
+  ///
   /// If null value is provided,
   /// [ShowCaseWidget.disableMovingAnimation] will be considered.
   final bool? disableMovingAnimation;
