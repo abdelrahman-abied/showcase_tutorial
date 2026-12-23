@@ -1627,6 +1627,38 @@ void main() {
     expect(find.text('Three'), findsOneWidget);
   });
 
+  testWidgets('a GlobalKey on ShowCaseWidget controls the tour without a context', (tester) async {
+    final tour = GlobalKey<ShowCaseWidgetState>();
+    final one = GlobalKey();
+    final two = GlobalKey();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: ShowCaseWidget(
+          key: tour,
+          builder: Scaffold(
+            body: Column(
+              children: [
+                Showcase(key: one, title: 'First', description: 'd', child: const Text('a')),
+                Showcase(key: two, title: 'Second', description: 'd', child: const Text('b')),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    tour.currentState!.startShowCase([one, two]);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('First'), findsOneWidget);
+    tour.currentState!.next();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('Second'), findsOneWidget);
+    tour.currentState!.dismiss();
+    await tester.pumpAndSettle();
+    expect(find.text('Second'), findsNothing);
+  });
+
   group('startShowCase(startAt:)', () {
     // Builds a tour with one step per key. Steps whose index is in [absent] are
     // left out of the tree, so their targets are not mounted.

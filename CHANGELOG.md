@@ -2,10 +2,36 @@
 
 ## Unreleased
 
-* **Docs:** a Performance section near the top of the README with an animated
-  card: tap-to-tooltip time, the share of a frame the tour uses, rebuild
-  counts compared with 2.0.0, and frame times on a mid-range Android phone.
-  The GIF loads from GitHub and isn't part of the package.
+A step that stays open uses less battery, and the tooltip holds still for
+people who turn animations off. Nothing to change in your app's code.
+
+* **Less battery while a step is open.** The tooltip's gentle movement redrew
+  the screen on every refresh, even when nothing had visibly moved. It now
+  redraws about once per pixel it moves, along the same path and at the same
+  speed. On a mid-range Android phone in profile mode:
+
+  | While a step is open | 2.1.0 | Now |
+  | --- | ---: | ---: |
+  | One-line tooltip, frames per second | 60 | 16 |
+  | One-line tooltip, use of a processor core | 27% | 10% |
+  | Long tooltip, frames per second | 60 | 46 |
+  | Long tooltip, use of a processor core | 28% | 24% |
+
+  A longer tooltip moves further, so it gains less.
+* **Fixed:** the tooltip kept moving with animations turned off, and trembled
+  with Android's "Remove animations". It now holds still when the device or a
+  `MediaQuery` asks for less motion, including with iOS's "Reduce Motion".
+* **Fixed:** a tooltip whose step opened behind another page could stay frozen
+  after that page closed.
+* **Fixed:** `movingAnimationDuration: Duration.zero` together with
+  `disableScaleAnimation: true` caused a stack overflow.
+* **Your widget tests:** an open step no longer asks for a frame on every
+  refresh. `pumpAndSettle` can now finish while a step is open instead of
+  timing out, and a test that relied on those frames may need one more
+  `pump()`. For golden tests, set `disableMovingAnimation: true`.
+* **Docs:** the README has a Performance section with measured numbers, and
+  shows how to control a tour without a `BuildContext`, through a
+  `GlobalKey<ShowCaseWidgetState>`.
 
 ## 2.1.0
 
